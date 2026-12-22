@@ -669,8 +669,10 @@
         const inCount = g.items.filter(i => i.status === 'in').length;
         const outCount = total - inCount;
         const pct = total ? Math.round((inCount / total) * 100) : 0;
+        const safeTeam = g.team.replace(/'/g, "\\'");
+        const safeColor = g.color.replace(/'/g, "\\'");
         return `
-          <div class="group-card" onclick="openGroup('${g.team.replace(/'/g, "\'")}', '${g.color.replace(/'/g, "\'")}')">
+          <div class="group-card" onclick="openGroup('${safeTeam}', '${safeColor}')">
             <div class="group-head">
               <span class="color-dot" style="background:${colorHex(g.color)}"></span>
               <div>
@@ -917,8 +919,7 @@
 
       lines.push('', '━━━━━━━━━━━━━━', '👇 接龍區（複製貼上補自己的名字）', '1. ', '2. ', '3. ');
 
-      navigator.clipboard.writeText(lines.join('
-'))
+      navigator.clipboard.writeText(lines.join('\n'))
         .then(() => showToast('已複製隊友選號接龍清單！'))
         .catch(() => alert('複製失敗，請手動複製'));
     }
@@ -935,10 +936,7 @@
         const st = j.status === 'out' ? `出借${j.holder ? '（' + j.holder + '）' : ''}` : '未出借';
         return `#${j.number}｜${j.color}｜${sizeText(j)}｜${st}`;
       });
-      const text = `${title}
-共 ${sorted.length} 套｜未出借 ${inCount}｜出借 ${outCount}
-` + lines.join('
-');
+      const text = `${title}\n共 ${sorted.length} 套｜未出借 ${inCount}｜出借 ${outCount}\n` + lines.join('\n');
       navigator.clipboard.writeText(text).then(() => showToast('已複製清單，可直接貼到 LINE'));
     }
 
