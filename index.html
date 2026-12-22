@@ -6,6 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FAF9F6" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <title>金門女籃｜球衣管理與盤點</title>
   <style>
     :root {
@@ -913,11 +916,11 @@
         '請大家從下面「目前空著的號碼」挑號，直接接龍回：姓名＋號碼（要白／藍／兩色）'
       ];
 
-      if (both.length) lines.push('', '✨ 兩色都有（可成套拿）：', ...both);
-      if (whiteOnly.length) lines.push('', '⚪ 只有白色：', ...whiteOnly);
-      if (blueOnly.length) lines.push('', '🔵 只有藍色：', ...blueOnly);
+      if (both.length) lines.push('', '兩色都有（可成套拿）：', ...both);
+      if (whiteOnly.length) lines.push('', '只有白色：', ...whiteOnly);
+      if (blueOnly.length) lines.push('', '只有藍色：', ...blueOnly);
 
-      lines.push('', '━━━━━━━━━━━━━━', '👇 接龍區（複製貼上補自己的名字）', '1. ', '2. ', '3. ');
+      lines.push('', '━━━━━━━━━━━━━━', '接龍區（複製貼上補自己的名字）', '1. ', '2. ', '3. ');
 
       navigator.clipboard.writeText(lines.join('\n'))
         .then(() => showToast('已複製隊友選號接龍清單！'))
@@ -977,6 +980,12 @@
       document.getElementById('settingsModal').classList.remove('show');
       goHome();
       showToast('已重置預設資料');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
     renderHome();

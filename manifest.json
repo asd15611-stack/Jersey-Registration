@@ -1,0 +1,18 @@
+{
+  "name": "金門女籃｜球衣管理與盤點",
+  "short_name": "金門女籃球衣",
+  "description": "金門女籃球衣出借管理與隊友選號接龍工具",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
