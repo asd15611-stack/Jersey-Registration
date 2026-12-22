@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <title>金門女籃｜球衣管理與盤點</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --border: #E8E5DF;
+      --text: #333333;
+      --muted: #7B7872;
+      --accent: #5C6B73;
+      --ok-bg: #EBF3EE;
+      --ok-text: #2F5D46;
+      --ok-border: #CFE0D5;
+      --out-bg: #F9EFEA;
+      --out-text: #9E4B32;
+      --out-border: #EBD4C9;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 720px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    .back-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: 0.3px; }
+    .pills {
+      display: flex;
+      gap: 6px;
+      max-width: 720px;
+      margin: 10px auto 0;
+    }
+    .pill {
+      flex: 1;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill strong { display: block; font-size: 15px; color: var(--text); margin-top: 1px; }
+    .pill.ok strong { color: var(--ok-text); }
+    .pill.out strong { color: var(--out-text); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .group-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .group-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .group-card:active { transform: scale(0.98); }
+    .group-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.18);
+      flex-shrink: 0;
+    }
+    .group-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .group-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bar {
+      height: 6px;
+      background: #EFECE6;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .bar-fill { height: 100%; background: var(--ok-text); border-radius: 99px; }
+    .group-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .group-link {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: flex;
+      background: #EFECE6;
+      border-radius: 10px;
+      padding: 3px;
+      flex: 1;
+      min-width: 190px;
+    }
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .mini-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+    .size-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      display: none;
+    }
+    .size-box.show { display: block; }
+
+    .jersey-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .jersey-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .j-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      min-height: 112px;
+    }
+    .j-card.is-out {
+      border-color: var(--out-border);
+      background: #FFFDFB;
+    }
+    .j-num {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .j-size {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    .j-holder {
+      font-size: 11px;
+      color: var(--out-text);
+      font-weight: 600;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-btn {
+      margin-top: 8px;
+      width: 100%;
+      border-radius: 9px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      cursor: pointer;
+    }
+    .status-btn.out {
+      border-color: var(--out-border);
+      background: var(--out-bg);
+      color: var(--out-text);
+    }
+
+    .jersey-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .j-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .j-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .j-row .j-num { font-size: 16px; min-width: 34px; }
+    .j-row-info { min-width: 0; }
+    .j-row .status-btn { width: auto; margin: 0; padding: 5px 10px; flex-shrink: 0; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 12px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tabbar button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    .tabbar button.active { color: var(--text); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.show { display: flex; }
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .sheet h2 { font-size: 16px; margin: 0 0 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      background: #FAF9F6;
+      color: var(--text);
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--text);
+      color: #FFF;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-danger {
+      width: 100%;
+      border: 1px solid var(--out-border);
+      background: var(--out-bg);
+      color: var(--out-text);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      background: #333;
+      color: #FFF;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="title-wrap">
+        <button id="backBtn" class="back-btn" style="display:none;" onclick="goHome()">← 返回</button>
+        <h1 id="pageTitle">金門女籃｜球衣管理</h1>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-ghost" onclick="copySelectionReport()">選號接龍</button>
+        <button id="copyBtn" class="btn-ghost" onclick="copyReport()">複製清單</button>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill">總套數<strong id="statTotal">0</strong></div>
+      <div class="pill ok">未出借<strong id="statIn">0</strong></div>
+      <div class="pill out">出借<strong id="statOut">0</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="viewHome">
+      <div id="groupGrid" class="group-grid"></div>
+    </section>
+
+    <section id="viewGroup" style="display:none;">
+      <div class="toolbar">
+        <div class="seg">
+          <button class="active" data-filter="all" onclick="setFilter('all', this)">全部</button>
+          <button data-filter="in" onclick="setFilter('in', this)">未出借</button>
+          <button data-filter="out" onclick="setFilter('out', this)">出借</button>
+        </div>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜尋背號 / 姓名" oninput="renderGroup()" />
+      </div>
+
+      <div class="mini-actions">
+        <button class="btn-ghost" onclick="toggleSizeBox()">尺寸統計</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-ghost" id="viewModeBtn" onclick="toggleViewMode()">切換列表</button>
+          <button class="btn-ghost" onclick="openAddModal(true)">＋ 新增背號</button>
+        </div>
+      </div>
+
+      <div id="sizeBox" class="size-box"></div>
+      <div id="jerseyWrap"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="active" onclick="goHome()">總覽</button>
+    <button onclick="openAddModal(false)">＋ 新增球衣</button>
+    <button onclick="openSettings()">備份設定</button>
+  </nav>
+
+  <div id="editModal" class="modal-bg" onclick="closeIfBg(event, 'editModal')">
+    <div class="sheet">
+      <h2 id="editTitle">新增球衣</h2>
+      <input type="hidden" id="editId" />
+      <div class="row2">
+        <div class="field">
+          <label>球隊名稱</label>
+          <input id="fTeam" type="text" placeholder="例如：金門女籃" />
+        </div>
+        <div class="field">
+          <label>顏色</label>
+          <input id="fColor" type="text" placeholder="白色 / 藍色" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>背號</label>
+          <input id="fNum" type="number" inputmode="numeric" placeholder="例如：5" />
+        </div>
+        <div class="field">
+          <label>狀態</label>
+          <select id="fStatus" onchange="toggleHolderInput()">
+            <option value="in">未出借（在我這）</option>
+            <option value="out">出借</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>衣服尺寸</label>
+          <select id="fTop">
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L" selected>L</option>
+            <option value="XL">XL</option>
+            <option value="2XL">2XL</option>
+            <option value="3XL">3XL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>褲子尺寸</label>
+          <select id="fBottom">
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M" selected>M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="2XL">2XL</option>
+            <option value="3XL">3XL</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="holderWrap" style="display:none;">
+        <label>借給誰（姓名）</label>
+        <input id="fHolder" type="text" placeholder="輸入球員姓名" />
+      </div>
+      <div class="field">
+        <label>備註（選填）</label>
+        <input id="fNote" type="text" placeholder="例如：衣服微舊、已洗淨" />
+      </div>
+      <button class="btn-primary" onclick="saveJersey()">儲存</button>
+      <button id="deleteBtn" class="btn-danger" style="display:none;" onclick="deleteJersey()">刪除此筆球衣</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-bg" onclick="closeIfBg(event, 'settingsModal')">
+    <div class="sheet">
+      <h2>資料備份與設定</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 12px; line-height:1.5;">
+        所有資料會自動儲存在這支手機的瀏覽器中。建議定期匯出 JSON 備份檔保存。
+      </p>
+      <button class="btn-primary" onclick="exportJSON()">匯出 JSON 備份</button>
+      <button class="btn-ghost" style="width:100%; padding:10px; margin-top:8px;" onclick="document.getElementById('importFile').click()">匯入 JSON 還原</button>
+      <input id="importFile" type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+      <button class="btn-danger" onclick="resetDefault()">重置為預設 27 套資料</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'kinmen_jerseys_app_v3';
+
+    const DEFAULT_DATA = [
+      // 金門女籃 白色 (14套｜未出借 8、出借 6)
+      { id: 'w-1',  team: '金門女籃', color: '白色', number: '1',  top: 'L',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-3',  team: '金門女籃', color: '白色', number: '3',  top: 'L',  bottom: 'L',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-5',  team: '金門女籃', color: '白色', number: '5',  top: 'L',  bottom: 'M',  status: 'out', holder: '筑姐',   note: '' },
+      { id: 'w-6',  team: '金門女籃', color: '白色', number: '6',  top: 'S',  bottom: 'S',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-7',  team: '金門女籃', color: '白色', number: '7',  top: 'S',  bottom: 'S',  status: 'out', holder: '融',     note: '' },
+      { id: 'w-8',  team: '金門女籃', color: '白色', number: '8',  top: 'L',  bottom: 'M',  status: 'out', holder: '小彥',   note: '' },
+      { id: 'w-9',  team: '金門女籃', color: '白色', number: '9',  top: 'M',  bottom: 'M',  status: 'out', holder: '阿金',   note: '' },
+      { id: 'w-10', team: '金門女籃', color: '白色', number: '10', top: 'L',  bottom: 'M',  status: 'out', holder: '楊喬昕', note: '' },
+      { id: 'w-12', team: '金門女籃', color: '白色', number: '12', top: 'L',  bottom: 'M',  status: 'out', holder: '阿弄',   note: '' },
+      { id: 'w-13', team: '金門女籃', color: '白色', number: '13', top: 'L',  bottom: 'L',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-15', team: '金門女籃', color: '白色', number: '15', top: 'L',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-16', team: '金門女籃', color: '白色', number: '16', top: 'L',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-17', team: '金門女籃', color: '白色', number: '17', top: 'L',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'w-18', team: '金門女籃', color: '白色', number: '18', top: 'XL', bottom: 'XL', status: 'in',  holder: '',       note: '' },
+
+      // 金門女籃 藍色 (13套｜未出借 7、出借 6)
+      { id: 'b-1',  team: '金門女籃', color: '藍色', number: '1',  top: 'M',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'b-2',  team: '金門女籃', color: '藍色', number: '2',  top: 'L',  bottom: 'L',  status: 'in',  holder: '',       note: '' },
+      { id: 'b-5',  team: '金門女籃', color: '藍色', number: '5',  top: 'M',  bottom: 'M',  status: 'out', holder: '筑姐',   note: '' },
+      { id: 'b-7',  team: '金門女籃', color: '藍色', number: '7',  top: 'S',  bottom: 'S',  status: 'out', holder: '融',     note: '' },
+      { id: 'b-8',  team: '金門女籃', color: '藍色', number: '8',  top: 'M',  bottom: 'M',  status: 'out', holder: '小彥',   note: '' },
+      { id: 'b-9',  team: '金門女籃', color: '藍色', number: '9',  top: 'M',  bottom: 'M',  status: 'out', holder: '阿金',   note: '' },
+      { id: 'b-10', team: '金門女籃', color: '藍色', number: '10', top: 'L',  bottom: 'L',  status: 'out', holder: '楊喬昕', note: '' },
+      { id: 'b-12', team: '金門女籃', color: '藍色', number: '12', top: 'L',  bottom: 'L',  status: 'out', holder: '阿弄',   note: '' },
+      { id: 'b-13', team: '金門女籃', color: '藍色', number: '13', top: 'L',  bottom: 'L',  status: 'in',  holder: '',       note: '' },
+      { id: 'b-15', team: '金門女籃', color: '藍色', number: '15', top: 'M',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'b-16', team: '金門女籃', color: '藍色', number: '16', top: 'M',  bottom: 'M',  status: 'in',  holder: '',       note: '' },
+      { id: 'b-18', team: '金門女籃', color: '藍色', number: '18', top: 'XL', bottom: 'XL', status: 'in',  holder: '',       note: '' },
+      { id: 'b-19', team: '金門女籃', color: '藍色', number: '19', top: 'L',  bottom: 'L',  status: 'in',  holder: '',       note: '' }
+    ];
+
+    let jerseys = loadData();
+    let currentGroup = null;
+    let currentFilter = 'all';
+    let viewMode = 'grid';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(jerseys));
+    }
+
+    function colorHex(name) {
+      if (name.includes('白')) return '#FFFFFF';
+      if (name.includes('藍')) return '#3B6EA5';
+      if (name.includes('黑')) return '#2B2B2B';
+      if (name.includes('紅')) return '#C44B4B';
+      if (name.includes('黃')) return '#E5C158';
+      if (name.includes('綠')) return '#4B8B6B';
+      return '#B7B2A8';
+    }
+
+    function sizeText(j) {
+      return j.top === j.bottom ? `都 ${j.top}` : `衣 ${j.top} / 褲 ${j.bottom}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function updateHeaderStats(list) {
+      const total = list.length;
+      const inCount = list.filter(j => j.status === 'in').length;
+      const outCount = total - inCount;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statIn').textContent = inCount;
+      document.getElementById('statOut').textContent = outCount;
+    }
+
+    function goHome() {
+      currentGroup = null;
+      document.getElementById('viewHome').style.display = 'block';
+      document.getElementById('viewGroup').style.display = 'none';
+      document.getElementById('backBtn').style.display = 'none';
+      document.getElementById('pageTitle').textContent = '金門女籃｜球衣管理';
+      renderHome();
+    }
+
+    function openGroup(team, color) {
+      currentGroup = { team, color };
+      currentFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      document.getElementById('viewHome').style.display = 'none';
+      document.getElementById('viewGroup').style.display = 'block';
+      document.getElementById('backBtn').style.display = 'inline-block';
+      document.getElementById('pageTitle').textContent = `${team}｜${color}`;
+      renderGroup();
+    }
+
+    function renderHome() {
+      updateHeaderStats(jerseys);
+      const map = new Map();
+      jerseys.forEach(j => {
+        const key = `${j.team}__${j.color}`;
+        if (!map.has(key)) map.set(key, { team: j.team, color: j.color, items: [] });
+        map.get(key).items.push(j);
+      });
+
+      const grid = document.getElementById('groupGrid');
+      if (map.size === 0) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">尚無球衣資料，請點下方「＋ 新增球衣」。</div>`;
+        return;
+      }
+
+      grid.innerHTML = Array.from(map.values()).map(g => {
+        const total = g.items.length;
+        const inCount = g.items.filter(i => i.status === 'in').length;
+        const outCount = total - inCount;
+        const pct = total ? Math.round((inCount / total) * 100) : 0;
+        return `
+          <div class="group-card" onclick="openGroup('${g.team.replace(/'/g, "\'")}', '${g.color.replace(/'/g, "\'")}')">
+            <div class="group-head">
+              <span class="color-dot" style="background:${colorHex(g.color)}"></span>
+              <div>
+                <div class="group-title">${g.color}</div>
+                <div class="group-sub">${g.team}</div>
+              </div>
+            </div>
+            <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="group-stats">
+              <span>未出借 ${inCount}</span>
+              <span>出借 ${outCount}</span>
+            </div>
+            <div class="group-link">共 ${total} 套 →</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGroup();
+    }
+
+    function toggleViewMode() {
+      viewMode = viewMode === 'grid' ? 'list' : 'grid';
+      document.getElementById('viewModeBtn').textContent = viewMode === 'grid' ? '切換列表' : '切換網格';
+      renderGroup();
+    }
+
+    function toggleSizeBox() {
+      document.getElementById('sizeBox').classList.toggle('show');
+    }
+
+    function renderGroup() {
+      if (!currentGroup) return;
+      const base = jerseys
+        .filter(j => j.team === currentGroup.team && j.color === currentGroup.color)
+        .sort((a, b) => Number(a.number) - Number(b.number));
+
+      updateHeaderStats(base);
+
+      const topMap = {}, botMap = {};
+      base.forEach(j => {
+        topMap[j.top] = (topMap[j.top] || 0) + 1;
+        botMap[j.bottom] = (botMap[j.bottom] || 0) + 1;
+      });
+      const fmt = obj => Object.entries(obj).map(([k, v]) => `${k}×${v}`).join('、') || '無';
+      document.getElementById('sizeBox').innerHTML =
+        `<div><strong>上衣尺寸：</strong>${fmt(topMap)}</div><div><strong>褲子尺寸：</strong>${fmt(botMap)}</div>`;
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = base.filter(j => {
+        if (currentFilter !== 'all' && j.status !== currentFilter) return false;
+        if (q) {
+          return String(j.number).includes(q) || (j.holder || '').toLowerCase().includes(q) || (j.note || '').toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const wrap = document.getElementById('jerseyWrap');
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="empty">找不到符合條件的球衣</div>`;
+        return;
+      }
+
+      if (viewMode === 'grid') {
+        wrap.className = 'jersey-grid';
+        wrap.innerHTML = filtered.map(j => `
+          <div class="j-card ${j.status === 'out' ? 'is-out' : ''}" onclick="openEditModal('${j.id}')">
+            <div>
+              <div class="j-num">#${j.number}</div>
+              <div class="j-size">${sizeText(j)}</div>
+              ${j.status === 'out' && j.holder ? `<div class="j-holder">${j.holder}</div>` : ''}
+            </div>
+            <button class="status-btn ${j.status === 'out' ? 'out' : ''}" onclick="quickToggle(event, '${j.id}')">
+              ${j.status === 'out' ? '出借' : '未出借'}
+            </button>
+          </div>
+        `).join('');
+      } else {
+        wrap.className = 'jersey-list';
+        wrap.innerHTML = filtered.map(j => `
+          <div class="j-row" onclick="openEditModal('${j.id}')">
+            <div class="j-row-left">
+              <div class="j-num">#${j.number}</div>
+              <div class="j-row-info">
+                <div class="j-size" style="margin:0;">${sizeText(j)}</div>
+                ${j.status === 'out' && j.holder ? `<div class="j-holder" style="margin:2px 0 0;">借給：${j.holder}</div>` : ''}
+              </div>
+            </div>
+            <button class="status-btn ${j.status === 'out' ? 'out' : ''}" onclick="quickToggle(event, '${j.id}')">
+              ${j.status === 'out' ? '出借' : '未出借'}
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function quickToggle(e, id) {
+      e.stopPropagation();
+      const item = jerseys.find(j => j.id === id);
+      if (!item) return;
+      if (item.status === 'in') {
+        const who = prompt(`背號 #${item.number}（${item.color}）要借給誰？`, item.holder || '');
+        if (who === null) return;
+        item.status = 'out';
+        item.holder = who.trim();
+        showToast(`#${item.number} 已改為「出借」`);
+      } else {
+        item.status = 'in';
+        item.holder = '';
+        showToast(`#${item.number} 已收回為「未出借」`);
+      }
+      saveData();
+      renderGroup();
+    }
+
+    function toggleHolderInput() {
+      const isOut = document.getElementById('fStatus').value === 'out';
+      document.getElementById('holderWrap').style.display = isOut ? 'block' : 'none';
+    }
+
+    function openAddModal(prefillGroup) {
+      document.getElementById('editTitle').textContent = '新增球衣';
+      document.getElementById('editId').value = '';
+      document.getElementById('fTeam').value = (prefillGroup && currentGroup) ? currentGroup.team : '金門女籃';
+      document.getElementById('fColor').value = (prefillGroup && currentGroup) ? currentGroup.color : '白色';
+      document.getElementById('fNum').value = '';
+      document.getElementById('fTop').value = 'L';
+      document.getElementById('fBottom').value = 'M';
+      document.getElementById('fStatus').value = 'in';
+      document.getElementById('fHolder').value = '';
+      document.getElementById('fNote').value = '';
+      document.getElementById('deleteBtn').style.display = 'none';
+      toggleHolderInput();
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function openEditModal(id) {
+      const item = jerseys.find(j => j.id === id);
+      if (!item) return;
+      document.getElementById('editTitle').textContent = `編輯 #${item.number}`;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('fTeam').value = item.team;
+      document.getElementById('fColor').value = item.color;
+      document.getElementById('fNum').value = item.number;
+      document.getElementById('fTop').value = item.top;
+      document.getElementById('fBottom').value = item.bottom;
+      document.getElementById('fStatus').value = item.status;
+      document.getElementById('fHolder').value = item.holder || '';
+      document.getElementById('fNote').value = item.note || '';
+      document.getElementById('deleteBtn').style.display = 'block';
+      toggleHolderInput();
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function saveJersey() {
+      const id = document.getElementById('editId').value;
+      const team = document.getElementById('fTeam').value.trim() || '金門女籃';
+      const color = document.getElementById('fColor').value.trim() || '白色';
+      const number = document.getElementById('fNum').value.trim();
+      if (!number) { alert('請輸入背號'); return; }
+      const payload = {
+        id: id || `j-${Date.now()}`,
+        team,
+        color,
+        number,
+        top: document.getElementById('fTop').value,
+        bottom: document.getElementById('fBottom').value,
+        status: document.getElementById('fStatus').value,
+        holder: document.getElementById('fStatus').value === 'out' ? document.getElementById('fHolder').value.trim() : '',
+        note: document.getElementById('fNote').value.trim()
+      };
+      if (id) {
+        const idx = jerseys.findIndex(j => j.id === id);
+        if (idx !== -1) jerseys[idx] = payload;
+      } else {
+        jerseys.push(payload);
+      }
+      saveData();
+      document.getElementById('editModal').classList.remove('show');
+      if (currentGroup) renderGroup(); else renderHome();
+      showToast('已儲存');
+    }
+
+    function deleteJersey() {
+      const id = document.getElementById('editId').value;
+      if (!id || !confirm('確定要刪除這筆球衣紀錄嗎？')) return;
+      jerseys = jerseys.filter(j => j.id !== id);
+      saveData();
+      document.getElementById('editModal').classList.remove('show');
+      if (currentGroup) renderGroup(); else renderHome();
+      showToast('已刪除');
+    }
+
+    function openSettings() {
+      document.getElementById('settingsModal').classList.add('show');
+    }
+
+    function closeIfBg(e, id) {
+      if (e.target.id === id) document.getElementById(id).classList.remove('show');
+    }
+
+    function copySelectionReport() {
+      const available = jerseys.filter(j => j.status === 'in');
+      if (available.length === 0) {
+        showToast('目前沒有未出借的球衣');
+        return;
+      }
+
+      const byNum = new Map();
+      available.forEach(j => {
+        const num = String(j.number);
+        if (!byNum.has(num)) byNum.set(num, {});
+        if (j.color.includes('白')) byNum.get(num).white = j;
+        else if (j.color.includes('藍')) byNum.get(num).blue = j;
+      });
+
+      const sortedNums = Array.from(byNum.keys()).sort((a, b) => Number(a) - Number(b));
+      const both = [], whiteOnly = [], blueOnly = [];
+      const compactSize = j => j.top === j.bottom ? `都${j.top}` : `衣${j.top}褲${j.bottom}`;
+
+      sortedNums.forEach(num => {
+        const { white, blue } = byNum.get(num);
+        if (white && blue) {
+          both.push(`#${num.padEnd(2, ' ')}｜白：${compactSize(white)} ／ 藍：${compactSize(blue)}`);
+        } else if (white) {
+          whiteOnly.push(`#${num.padEnd(2, ' ')}｜${compactSize(white)}`);
+        } else if (blue) {
+          blueOnly.push(`#${num.padEnd(2, ' ')}｜${compactSize(blue)}`);
+        }
+      });
+
+      const lines = [
+        '【金門女籃｜球衣選號登記】',
+        '請大家從下面「目前空著的號碼」挑號，直接接龍回：姓名＋號碼（要白／藍／兩色）'
+      ];
+
+      if (both.length) lines.push('', '✨ 兩色都有（可成套拿）：', ...both);
+      if (whiteOnly.length) lines.push('', '⚪ 只有白色：', ...whiteOnly);
+      if (blueOnly.length) lines.push('', '🔵 只有藍色：', ...blueOnly);
+
+      lines.push('', '━━━━━━━━━━━━━━', '👇 接龍區（複製貼上補自己的名字）', '1. ', '2. ', '3. ');
+
+      navigator.clipboard.writeText(lines.join('
+'))
+        .then(() => showToast('已複製隊友選號接龍清單！'))
+        .catch(() => alert('複製失敗，請手動複製'));
+    }
+
+    function copyReport() {
+      const list = currentGroup
+        ? jerseys.filter(j => j.team === currentGroup.team && j.color === currentGroup.color)
+        : jerseys;
+      const inCount = list.filter(j => j.status === 'in').length;
+      const outCount = list.length - inCount;
+      const title = currentGroup ? `【${currentGroup.team}｜${currentGroup.color}球衣盤點】` : '【金門女籃｜全部球衣盤點】';
+      const sorted = [...list].sort((a, b) => a.color.localeCompare(b.color) || Number(a.number) - Number(b.number));
+      const lines = sorted.map(j => {
+        const st = j.status === 'out' ? `出借${j.holder ? '（' + j.holder + '）' : ''}` : '未出借';
+        return `#${j.number}｜${j.color}｜${sizeText(j)}｜${st}`;
+      });
+      const text = `${title}
+共 ${sorted.length} 套｜未出借 ${inCount}｜出借 ${outCount}
+` + lines.join('
+');
+      navigator.clipboard.writeText(text).then(() => showToast('已複製清單，可直接貼到 LINE'));
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(jerseys, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kinmen-jerseys-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('已匯出 JSON 備份');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error();
+          jerseys = data;
+          saveData();
+          document.getElementById('settingsModal').classList.remove('show');
+          goHome();
+          showToast('還原成功');
+        } catch {
+          alert('檔案格式不正確');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetDefault() {
+      if (!confirm('確定要重置回預設的 27 套（白色 14 套＋藍色 13 套）嗎？')) return;
+      jerseys = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      document.getElementById('settingsModal').classList.remove('show');
+      goHome();
+      showToast('已重置預設資料');
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
